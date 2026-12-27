@@ -1,0 +1,12 @@
+# Rebuilt by scripts/build_database.py
+crop_project.db
+
+# Source PDFs are large; their download links are listed in README.md
+data/raw/
+
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# Interview records not cleared for sharing
+feedback/private/
