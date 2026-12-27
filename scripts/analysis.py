@@ -285,6 +285,18 @@ def farm_budget(price_40kg, yield_maunds, items, marketing_40kg, own_land=False,
     }
 
 
+# Share of a year's rent charged to each crop: wheat leaves half the year for a
+# summer crop, sugarcane uses the land all year.
+RENT_SHARE = {"Wheat": 0.5, "Sugarcane": 1.0}
+
+
+def with_yearly_rent(items, rent_year, share):
+    """Copy of the cost items with land rent set to `share` (0 to 1) of a year's rent."""
+    other = items[items.item != "Land rent"]
+    rent = pd.DataFrame({"item": ["Land rent"], "rs_per_acre": [float(rent_year * share)]})
+    return pd.concat([other, rent], ignore_index=True)
+
+
 def default_inputs(crop):
     """Starting values for the calculator: local 2023-24 yield, API costs, recent price."""
     c = costs(crop)
@@ -297,7 +309,8 @@ def default_inputs(crop):
                  "AND price_type = 'indicative price' ORDER BY season_start DESC LIMIT 1").iloc[0]
         price, price_source = r.rs_40kg, f"government indicative price, {r.season}"
     return {"price_40kg": float(round(price)), "yield_maunds": float(round(maunds, 1)),
-            "marketing_40kg": float(c.marketing_cost_rs_40kg), "price_source": price_source}
+            "marketing_40kg": float(c.marketing_cost_rs_40kg), "price_source": price_source,
+            "rent_year": float(round(c.land_rent_rs_acre / RENT_SHARE[crop]))}
 
 
 # ---------------------------------------------------------------- Q4 sugarcane vs wheat
