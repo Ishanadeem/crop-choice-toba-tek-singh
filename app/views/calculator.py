@@ -30,14 +30,27 @@ with tab_crop:
     mkt = c5.number_input("Marketing cost (Rs per 40 kg: transport, commission, bags)",
                           min_value=0.0, value=d["marketing_40kg"], step=5.0, format="%.0f", key=f"m_{crop}")
 
-    with st.expander("Edit costs per acre · خرچہ (default: Punjab average 2023-24)"):
+    c6, c7 = st.columns(2)
+    rent_year = c6.number_input("Rent for one year (Rs per acre) · سالانہ ٹھیکہ", min_value=0.0,
+                                value=d["rent_year"], step=5000.0, format="%.0f", key=f"r_{crop}", disabled=own,
+                                help="Starting value: worked out from the government's 2023-24 Punjab average.")
+    share = c7.number_input("Share of the year's rent for this crop (%)", min_value=0, max_value=100,
+                            value=round(a.RENT_SHARE[crop] * 100), step=5, key=f"s_{crop}", disabled=own,
+                            help="Wheat starts at 50% because a summer crop can pay the other half. "
+                                 "Use 100% if you grow nothing else on the field that year.")
+    if not own:
+        st.caption(f"Rent counted for this crop: **{rs(rent_year * share / 100)} per acre**. Enter the rent you "
+                   "really pay: two local tenants reported about Rs 105,000 a year, well above the starting value.")
+
+    with st.expander("Edit other costs per acre · خرچہ (default: Punjab average 2023-24)"):
         st.caption("Change any number to match your farm. Straw/tops value is a negative cost "
-                   "because you can sell it. Land rent is ignored if you choose *Own land*.")
-        items = st.data_editor(cached("cost_items", crop), key=f"c_{crop}", hide_index=True,
+                   "because you can sell it. Land rent is set in the box above.")
+        base = cached("cost_items", crop)
+        items = st.data_editor(base[base.item != "Land rent"], key=f"c_{crop}", hide_index=True,
                                column_config={"item": st.column_config.TextColumn("Cost item", disabled=True),
                                               "rs_per_acre": st.column_config.NumberColumn("Rs per acre", format="%.0f")},
                                use_container_width=True)
-        items = items.fillna(0)
+        items = a.with_yearly_rent(items.fillna(0), rent_year, share / 100)
 
     b = a.farm_budget(price, yld, items, mkt, own_land=own, acres=acres)
 
@@ -91,14 +104,22 @@ with tab_compare:
     summer = c3.number_input("Profit from your summer crop after wheat (Rs per acre)",
                              value=0.0, step=5000.0, format="%.0f",
                              help="Rice or maize profit on the same field. No cost data for these crops "
-                                  "is published, so enter your own estimate.")
+                                  "is published, so enter your own estimate, after paying its half of the rent.")
     c4, c5, c6 = st.columns(3)
     wy = c4.number_input("Wheat yield (maunds/acre)", value=dw["yield_maunds"], step=1.0, format="%.1f")
     cy = c5.number_input("Sugarcane yield (maunds/acre)", value=dc["yield_maunds"], step=10.0, format="%.0f")
     own2 = c6.radio("Land", ["Rented (theka)", "Own land"], key="land_cmp") == "Own land"
+    rent2 = st.number_input("Rent for one year (Rs per acre) · سالانہ ٹھیکہ", min_value=0.0, value=None, step=5000.0,
+                            format="%.0f", key="rent_cmp", disabled=own2, placeholder="Empty = Punjab averages",
+                            help="Wheat is charged half of this and sugarcane all of it. If left empty, the "
+                                 "government's 2023-24 averages are used.")
 
-    w = a.farm_budget(wp, wy, cached("cost_items", "Wheat"), dw["marketing_40kg"], own2)
-    s = a.farm_budget(cp, cy, cached("cost_items", "Sugarcane"), dc["marketing_40kg"], own2)
+    wi, si = cached("cost_items", "Wheat"), cached("cost_items", "Sugarcane")
+    if rent2 is not None:
+        wi = a.with_yearly_rent(wi, rent2, a.RENT_SHARE["Wheat"])
+        si = a.with_yearly_rent(si, rent2, a.RENT_SHARE["Sugarcane"])
+    w = a.farm_budget(wp, wy, wi, dw["marketing_40kg"], own2)
+    s = a.farm_budget(cp, cy, si, dc["marketing_40kg"], own2)
     wheat_year = w["profit_acre"] + summer
 
     k1, k2, k3 = st.columns(3)
@@ -118,5 +139,5 @@ with tab_compare:
     p1.metric(f"Wheat ({a.WHEAT_MONTHS} months)", rs(w["profit_acre"] / a.WHEAT_MONTHS))
     p2.metric(f"Sugarcane ({a.CANE_MONTHS} months)", rs(s["profit_acre"] / a.CANE_MONTHS))
     st.caption("Not included: delays in mill payments, the risk that the mill refuses cane, "
-               "and the cost of storing wheat. Sugarcane break-even at default costs: "
+               "and the cost of storing wheat. Sugarcane break-even with these numbers: "
                f"{rs(s['breakeven_price_40kg'])} per 40 kg.")
