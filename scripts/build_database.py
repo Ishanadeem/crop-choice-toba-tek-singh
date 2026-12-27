@@ -7,7 +7,10 @@ Every table is rebuilt from scratch, so running it again is always safe.
 Price cleaning rules are written out in clean_prices() so they can be
 explained and repeated.
 """
+import os
 import sqlite3
+import threading
+from contextlib import closing
 from pathlib import Path
 
 import pandas as pd
@@ -15,6 +18,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DB_PATH = ROOT / "crop_project.db"
+BUILD_LOCK = threading.Lock()
 
 # Warning only: the day's max is more than this many times its min.
 MAX_RANGE_RATIO = 1.5
@@ -141,7 +145,18 @@ def load_weather():
     return df
 
 
-def build():
+def build(force=False):
+    """Build the database if it is missing, or always when force=True.
+
+    Several dashboard visitors can ask for it at the same moment. The lock lets one
+    of them build it while the others wait.
+    """
+    with BUILD_LOCK:
+        if force or not DB_PATH.exists():
+            write_database()
+
+
+def write_database():
     tables = {
         "crop_stats": load_crop_stats(),
         "market_prices": load_prices(),
@@ -154,9 +169,10 @@ def build():
         "economy": load_economy(),
         "weather_daily": load_weather(),
     }
-    if DB_PATH.exists():
-        DB_PATH.unlink()
-    with sqlite3.connect(DB_PATH) as con:
+    # Write to a temporary file first, so nobody can read a half-built database.
+    tmp = DB_PATH.with_name(f"{DB_PATH.name}.{os.getpid()}.tmp")
+    tmp.unlink(missing_ok=True)
+    with closing(sqlite3.connect(tmp)) as con:
         for name, df in tables.items():
             df.to_sql(name, con, index=False)
         con.executescript("""
@@ -180,10 +196,12 @@ def build():
         SELECT market, crop, month, mid_rs_100kg, flags
         FROM market_prices WHERE usable = 1;
         """)
+        con.commit()
+    os.replace(tmp, DB_PATH)
     for name, df in tables.items():
         print(f"{name:32s} {len(df):6d} rows")
     print(f"Database written to {DB_PATH.name}")
 
 
 if __name__ == "__main__":
-    build()
+    build(force=True)
