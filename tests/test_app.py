@@ -45,6 +45,26 @@ expect(gain == 35000, f"own land adds back the Rs 35,000 wheat land rent (got {g
 at.radio[0].set_value("Sugarcane").run()
 expect(at.metric[2].value == "Rs 288", f"sugarcane break-even is Rs 288 ({at.metric[2].value})")
 
+# Yearly rent: wheat pays half of it by default, sugarcane all of it.
+def rupees(text):
+    return int(text.replace("Rs ", "").replace(",", ""))
+
+
+at = run_page("views/calculator.py")
+before, wheat0, cane0 = (rupees(at.metric[i].value) for i in (0, 4, 5))
+at.number_input(key="r_Wheat").set_value(105000.0).run()
+drop = before - rupees(at.metric[0].value)
+expect(drop == 17500, f"rent of 105,000 a year costs wheat 17,500 more (got {drop:,})")
+at.number_input(key="s_Wheat").set_value(100).run()
+drop = before - rupees(at.metric[0].value)
+expect(drop == 70000, f"charging the full year's rent costs wheat 70,000 more (got {drop:,})")
+at.radio(key="l_Wheat").set_value("Own land").run()
+expect(rupees(at.metric[0].value) == before + 35000, "rent is ignored on own land")
+at.number_input(key="rent_cmp").set_value(105000.0).run()
+drops = wheat0 - rupees(at.metric[4].value), cane0 - rupees(at.metric[5].value)
+expect(drops == (17500, 45417), f"comparison charges wheat half and sugarcane all of the rent {drops}")
+expect(not at.exception, "calculator runs without errors after rent changes")
+
 # Prices page with every crop and the inflation switch on.
 at = run_page("views/prices.py")
 for crop in ("Maize", "Paddy (Basmati)"):
