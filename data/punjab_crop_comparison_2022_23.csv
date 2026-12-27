@@ -1,0 +1,6 @@
+﻿crop,output_input_ratio,rev_per_purchased_input_rupee,rev_per_crop_day,rev_per_acre_inch
+Wheat,1.70,4.7,854,10675
+Seed cotton + wheat,1.67,4.4,808,8555
+Basmati paddy + wheat,1.60,3.5,766,3610
+Non-basmati paddy + wheat,1.63,3.8,764,3407
+Sugarcane,1.24,3.1,540,4433

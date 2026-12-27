@@ -1,0 +1,3 @@
+crop,year,region,gross_cost_rs_acre,byproduct_value_rs_acre,net_cost_rs_acre,land_rent_rs_acre,yield_kg_acre,marketing_cost_rs_40kg,farm_cost_rs_40kg_reported,market_cost_rs_40kg_reported,source,pdf_page
+Wheat,2023-24,Punjab,114809.18,13950,100859.18,35000,1240,50,3253.52,3303.52,API Series 287 (Wheat Policy Analysis 2023-24),"30,32"
+Sugarcane,2023-24,Punjab,200940.65,3000,197940.65,59583,31200,21,253.77,274.77,API Series 286 (Sugarcane Policy Analysis 2023-24),"19,20"
