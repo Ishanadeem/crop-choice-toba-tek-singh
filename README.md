@@ -2,6 +2,9 @@
 
 A decision tool for farmers in Toba Tek Singh district, Punjab, Pakistan.
 
+**[Open the live calculator](https://crop-choice-tts.streamlit.app)** (works on a phone; if it
+is asleep, press the button to wake it and wait a moment)
+
 **Question:** which crop choices pay off, and how do price, yield, land rent
 and selling time change the result?
 
@@ -77,7 +80,8 @@ Five people are too few to represent the district. They have not reviewed the to
 | 2. Analysis | Done |
 | 3. Dashboard | Done |
 | 4. Feedback from real users | Started: five people asked about their numbers; tool not yet tested |
-| 5. Final report and online dashboard | Not started |
+| 5. Online dashboard | Done: [crop-choice-tts.streamlit.app](https://crop-choice-tts.streamlit.app) |
+| 6. Final report | Not started |
 
 ## How to run
 
@@ -160,8 +164,8 @@ Writes a one-page Urdu sheet (`reports/share/wheat_breakeven_urdu.html`) and a
 WhatsApp-sized image (`wheat_breakeven_urdu.png`, needs Microsoft Edge). It shows
 the wheat break-even price per maund for rented and own land at different yields,
 the 2024 selling-month lesson, today's market price and a do-it-yourself formula.
-All numbers come from the database, so rerun it after updating data. Once the
-dashboard is online, add its address with `--link https://...`.
+All numbers come from the database, so rerun it after updating data. To print
+the dashboard address on it, add `--link https://crop-choice-tts.streamlit.app`.
 
 ## Folder layout
 
