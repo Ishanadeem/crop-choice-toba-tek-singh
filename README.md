@@ -27,7 +27,7 @@ All money figures use 2023-24 costs. One maund is 40 kg.
 
 ## The tool
 
-The profit calculator lets a farmer enter their own price, yield, land and costs, with
+The profit calculator lets a farmer enter their own price, yield, yearly rent and costs, with
 labels in English and Urdu.
 
 ![Profit calculator](reports/figures/app_calculator.png)
@@ -52,7 +52,8 @@ covers the four farmers.
 | Rent paid by the two tenants, Rs per acre | 105,000 a year | 35,000 for the wheat season |
 
 - **Rent may be too low in this project.** If wheat carries half of the yearly rent, both
-  tenants lost roughly Rs 23,000 per acre on 2024 wheat.
+  tenants lost roughly Rs 23,000 per acre on 2024 wheat. After this feedback, I added a box
+  to the calculator where farmers enter their own yearly rent.
 - **Farmers received less than the April market price.** Most sold in late April or May.
 - **Sugarcane payments were late.** The three growers waited about two to four months.
 
@@ -65,7 +66,7 @@ Five people are too few to represent the district. They have not reviewed the to
 - Market prices are **one day per month**, and some were probably not updated at the source.
 - Storage costs, loan interest and late mill payments are not included.
 - **No farmer has tested the tool yet.** Five people have only been asked about their own numbers.
-- Rent is a Punjab average and may be well below what local tenants pay now.
+- The starting rent is a Punjab average and may be well below what local tenants pay now.
 - This is a student project, not financial advice.
 
 ## Status
@@ -124,7 +125,7 @@ streamlit run app/streamlit_app.py
 ```
 
 It opens in your browser with five pages: Overview, Profit calculator
-(wheat and sugarcane, with your own price, yield, land and costs; labels in
+(wheat and sugarcane, with your own price, yield, rent and costs; labels in
 English and Urdu), Crop trends, Prices and costs, and Data and methods. If
 `crop_project.db` is missing, the app builds it from the CSV files.
 
